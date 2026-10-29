@@ -180,11 +180,13 @@ public class WorldBlockMesh {
         int height = gpuTextureView.getHeight(0);
         int largestIndexCount = 0;
 
+        BlockPos min = bounds.getMinCorner();
         if (sectionRenderDispatcher != null) {
             sectionRenderDispatcher.lock();
             try {
                 for (MeshRenderSection section : sortedSections) {
                     SectionMesh sectionMesh = section.getSectionMesh();
+                    BlockPos renderOrigin = section.getRenderOrigin();
                     int uboIndex = -1;
 
                     for (ChunkSectionLayer layer : ChunkSectionLayer.values()) {
@@ -193,7 +195,7 @@ public class WorldBlockMesh {
                         if (slice != null && draw != null && (!draw.hasCustomIndexBuffer() || slice.indexBuffer() != null)) {
                             if (uboIndex == -1) {
                                 uboIndex = sectionInfos.size();
-                                sectionInfos.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(posMatrix), 0, 0, 0, 1.0F, width, height));
+                                sectionInfos.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(posMatrix), renderOrigin.getX() - min.getX(), renderOrigin.getY() - min.getY(), renderOrigin.getZ() - min.getZ(), 1.0F, width, height));
                             }
 
                             int combinedHash = 173;
