@@ -1,6 +1,5 @@
 package com.pigicial.wikirenderer.screen.owo.core;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.pigicial.wikirenderer.WikiRenderer;
 import com.pigicial.wikirenderer.mixin.screen.GuiGraphicsExtractorAccessor;
 import com.pigicial.wikirenderer.screen.owo.event.WindowResizeCallback;
@@ -15,7 +14,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -45,8 +43,8 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
         var owoContext = new OwoUIGraphics(
             Minecraft.getInstance(),
             graphics.guiRenderState,
-            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(),
             ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseX(),
+            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(),
             ((GuiGraphicsExtractorAccessor) graphics)::owo$setDeferredTooltip
         );
 
