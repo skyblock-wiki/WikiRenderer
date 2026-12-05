@@ -18,7 +18,7 @@ public class MapRendererMixin {
 
 
     @Redirect(
-            method = "render",
+            method = "submit",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;text(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;",
