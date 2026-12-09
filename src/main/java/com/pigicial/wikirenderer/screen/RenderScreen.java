@@ -876,6 +876,7 @@ public class RenderScreen extends BaseOwoScreen<FlowLayout> {
     public void onClose() {
         super.onClose();
         if (this.previouslyOpenedContainerScreen != null) {
+            this.previouslyOpenedContainerScreen.removed();
             this.previouslyOpenedContainerScreen.onClose();
             this.previouslyOpenedContainerScreen = null;
         }
