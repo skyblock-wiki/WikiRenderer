@@ -62,7 +62,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -877,6 +876,7 @@ public class RenderScreen extends BaseOwoScreen<FlowLayout> {
     public void onClose() {
         super.onClose();
         if (this.previouslyOpenedContainerScreen != null) {
+            this.previouslyOpenedContainerScreen.removed();
             this.previouslyOpenedContainerScreen.onClose();
             this.previouslyOpenedContainerScreen = null;
         }
