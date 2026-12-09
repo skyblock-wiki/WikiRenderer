@@ -1,5 +1,6 @@
 package com.pigicial.wikirenderer.screen;
 
+import com.pigicial.wikirenderer.WikiRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -50,7 +51,15 @@ public class ScreenSchedulerAndSaver {
             SCHEDULED_SCREEN.setPreviouslyOpenedContainerScreen(containerScreen);
         }
 
-        Minecraft.getInstance().setScreenAndShow(SCHEDULED_SCREEN);
+        // The container screen stays open behind the render screen, so it must not be told it was removed:
+        // that would clear menu state such as the crafting result slot before it gets rendered.
+        // RenderScreen#onClose removes it once the render screen is closed.
+        WikiRenderer.keepContainerScreenOpen = true;
+        try {
+            Minecraft.getInstance().setScreenAndShow(SCHEDULED_SCREEN);
+        } finally {
+            WikiRenderer.keepContainerScreenOpen = false;
+        }
         SCHEDULED_SCREEN = null;
     }
 
