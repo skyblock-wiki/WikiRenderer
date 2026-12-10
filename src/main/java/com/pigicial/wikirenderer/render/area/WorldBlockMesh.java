@@ -165,6 +165,7 @@ public class WorldBlockMesh {
 
                 GpuTextureView blockAtlas = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
                 if (blocksToRender != null) {
+                    overrideTerrainTransparencyRenderPipelines = true;
                     blocksToRender.renderGroup(ChunkSectionLayerGroup.OPAQUE, renderPass, terrainSampler, blockAtlas);
                 }
 
@@ -172,6 +173,7 @@ public class WorldBlockMesh {
 
                 frame.executeTranslucent(renderPass); // this requires non-OIT, which is why there's WikiRenderer.NODE_STORAGE (defaults to non-oit)
                 if (blocksToRender != null) {
+                    overrideTerrainTransparencyRenderPipelines = false;
                     blocksToRender.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT, renderPass, terrainSampler, blockAtlas);
                 }
                 frame.executeTranslucentAfterTerrain(renderPass);
