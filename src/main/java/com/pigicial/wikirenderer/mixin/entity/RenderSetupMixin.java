@@ -1,13 +1,14 @@
 package com.pigicial.wikirenderer.mixin.entity;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.pigicial.wikirenderer.WikiRenderer;
 import net.minecraft.client.renderer.oit.OitStage;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,9 +31,12 @@ public abstract class RenderSetupMixin {
             method = "prepareTextures",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderSetup$TextureBinding;sampler()Ljava/util/function/Supplier;")
     )
-    private Supplier<GpuSampler> wikirenderer$overrideSampler(RenderSetup.TextureBinding instance) {
+    private Supplier<GpuSampler> wikirenderer$overrideSampler(RenderSetup.TextureBinding instance, @Local(name = "texture") TextureHandle texture) {
         GpuSampler original = instance.sampler().get();
-        // todo: test this swirl thing
+        if (original == null) {
+            original = texture.sampler();
+        }
+
         if (WikiRenderer.inEntityDraw && original == RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST) && pipelineProvider.apply(OitStage.TRANSMITTANCE).getLocation().getPath().contains("energy_swirl")) {
             return () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         }
