@@ -40,4 +40,11 @@ public class AbstractContainerScreenMixin {
             ci.cancel();
         }
     }
+
+    @Inject(method = "removed", at = @At("HEAD"), cancellable = true)
+    private void wikirenderer$keepOpenBehindRenderScreen(CallbackInfo ci) {
+        if (WikiRenderer.keepContainerScreenOpen) {
+            ci.cancel();
+        }
+    }
 }
