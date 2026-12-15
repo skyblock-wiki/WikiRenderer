@@ -3,6 +3,7 @@ package com.pigicial.wikirenderer.render.batch;
 import com.pigicial.wikirenderer.property.*;
 import com.pigicial.wikirenderer.render.Renderable;
 import com.pigicial.wikirenderer.render.item.ItemRenderable;
+import com.pigicial.wikirenderer.render.item.ItemRenderablePropertyBundle;
 import com.pigicial.wikirenderer.screen.RenderScreen;
 import com.pigicial.wikirenderer.screen.WikiRendererUI;
 import com.pigicial.wikirenderer.textures.TextureDataProvider;
@@ -64,6 +65,15 @@ public class BatchPropertyBundle extends DefaultCroppablePropertyBundle {
             delegate.modifyRotation(amount);
         } else {
             super.modifySlant(amount);
+        }
+    }
+
+    @Override
+    public void modifyScale(double amount) {
+        if (this.actualProperties instanceof ItemRenderablePropertyBundle delegate) {
+            delegate.modifyScale(amount);
+        } else {
+            super.modifyScale(amount);
         }
     }
 
