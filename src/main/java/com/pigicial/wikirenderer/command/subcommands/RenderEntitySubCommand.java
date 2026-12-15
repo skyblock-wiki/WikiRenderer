@@ -175,7 +175,7 @@ public class RenderEntitySubCommand extends WikiRendererSubCommand {
         float xRot = camera.xRot();
         float yRot = camera.yRot();
 
-        Vec3 headLookAngle = Entity.calculateViewVector(xRot, yRot); // playerSource.getHeadLookAngle();
+        Vec3 headLookAngle = playerSource.calculateViewVector(xRot, yRot); // playerSource.getHeadLookAngle();
         Vec3 eyePosition = camera.position(); // playerSource.getEyePosition();
         Vec3 from = eyePosition.add(headLookAngle.scale(attackRange.effectiveMinRange(playerSource)));
         double movementComponent = playerSource.getKnownMovement().dot(headLookAngle);
