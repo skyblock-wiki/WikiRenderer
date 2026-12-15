@@ -102,7 +102,7 @@ public class MeshRenderSection extends SectionRenderDispatcher.RenderSection {
         List<Iterable<BlockPos>> blockPositionsForBuilding = mesh.bounds.buildBlockPositionsForSubMesh(getFrom(), getTo());
         for (Iterable<BlockPos> positions : blockPositionsForBuilding) {
             if (mesh.buildingCancelled) {
-                builders.discardAll();
+                builders.close();
                 setNotDirty();
                 return;
             }
@@ -144,7 +144,7 @@ public class MeshRenderSection extends SectionRenderDispatcher.RenderSection {
         }
 
         if (mesh.buildingCancelled) {
-            builders.discardAll();
+            builders.close();
             setNotDirty();
             return;
         }
@@ -163,6 +163,7 @@ public class MeshRenderSection extends SectionRenderDispatcher.RenderSection {
 
         if (mesh.buildingCancelled) {
             results.release();
+            builders.close();
             setNotDirty();
             return;
         }
@@ -170,13 +171,16 @@ public class MeshRenderSection extends SectionRenderDispatcher.RenderSection {
         client.execute((() -> {
             if (mesh.buildingCancelled) {
                 results.release();
+                builders.close();
                 setNotDirty();
                 return;
             }
 
             if (results.renderedLayers.isEmpty()) {
                 reset();
+                builders.close();
                 setNotDirty();
+
                 this.blockEntities = blockEntities;
                 return;
             }
@@ -199,6 +203,7 @@ public class MeshRenderSection extends SectionRenderDispatcher.RenderSection {
             this.animationCompletionTimings = animationCompletionTimings;
             this.blockEntities = blockEntities;
             setNotDirty();
+            builders.close();
         }));
 
         BlockModelLighter.clearCache();
