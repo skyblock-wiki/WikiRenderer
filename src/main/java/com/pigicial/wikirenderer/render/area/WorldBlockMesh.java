@@ -140,9 +140,9 @@ public class WorldBlockMesh {
 
         ChunkSectionsToRender sections;
         if (Minecraft.getInstance().levelRenderer.isChunkRenderingUsingMultiDrawIndirect()) {
-            sections = this.prepareChunkRendersIndirect(matrices.last().pose(), !Minecraft.getInstance().gameRenderer.useImprovedTransparency());
+            sections = this.prepareChunkRendersIndirect(matrices.last().pose(), false);
         } else {
-            sections = this.prepareChunkRenders(matrices.last().pose(), !Minecraft.getInstance().gameRenderer.useImprovedTransparency());
+            sections = this.prepareChunkRenders(matrices.last().pose(), false);
         }
 
         return sections;
@@ -153,6 +153,7 @@ public class WorldBlockMesh {
 
         // based on LevelRenderer#addMainPass
         SubmitNodeStorage submitNodeStorage = WikiRenderer.NODE_STORAGE;
+        submitNodeStorage.setUseImprovedTransparency(false);
         FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
         try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage)) {
             try (RenderPass renderPass = RenderSystem.getDevice()
