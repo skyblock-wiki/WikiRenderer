@@ -37,8 +37,10 @@ public abstract class RenderSetupMixin {
             original = texture.sampler();
         }
 
-        if (WikiRenderer.inEntityDraw && original == RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST) && pipelineProvider.apply(OitStage.TRANSMITTANCE).getLocation().getPath().contains("energy_swirl")) {
-            return () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        if (WikiRenderer.inEntityDraw && original == RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)) {
+            if (!instance.location().getPath().contains("creeper_armor") && !instance.location().getPath().contains("wither_armor")) {
+                return () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+            }
         }
 
         return instance.sampler();
