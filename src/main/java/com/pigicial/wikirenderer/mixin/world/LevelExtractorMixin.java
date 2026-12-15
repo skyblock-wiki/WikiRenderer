@@ -40,9 +40,9 @@ public class LevelExtractorMixin {
                 int minX = SectionPos.blockToSectionCoord(x0 - 1);
                 int minY = SectionPos.blockToSectionCoord(y0 - 1);
                 int minZ = SectionPos.blockToSectionCoord(z0 - 1);
-                int maxX = SectionPos.blockToSectionCoord(x1 - 1);
-                int maxY = SectionPos.blockToSectionCoord(y1 - 1);
-                int maxZ = SectionPos.blockToSectionCoord(z1 - 1);
+                int maxX = SectionPos.blockToSectionCoord(x1 + 1);
+                int maxY = SectionPos.blockToSectionCoord(y1 + 1);
+                int maxZ = SectionPos.blockToSectionCoord(z1 + 1);
 
                 for (int x = minX; x <= maxX; x++) {
                     for (int y = minY; y <= maxY; y++) {
