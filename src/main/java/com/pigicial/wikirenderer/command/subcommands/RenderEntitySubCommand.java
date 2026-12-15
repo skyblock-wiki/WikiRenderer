@@ -13,6 +13,7 @@ import com.pigicial.wikirenderer.screen.RenderScreen;
 import com.pigicial.wikirenderer.screen.ScreenSchedulerAndSaver;
 import com.pigicial.wikirenderer.util.Translate;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandBuildContext;
@@ -152,14 +153,15 @@ public class RenderEntitySubCommand extends WikiRendererSubCommand {
     }
 
     public static Entity getClosestHit(Player source, AttackRange attackRange) {
-        Collection<EntityHitResult> collection = getHitEntitiesAlong(source, attackRange);
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        Collection<EntityHitResult> collection = getHitEntitiesAlong(camera, source, attackRange);
 
         Entity closestEntity = null;
-        Vec3 eyePosition = source.getEyePosition(1);
+        Vec3 cameraPosition = camera.position();
 
         double lowestDistance = Double.MAX_VALUE;
         for (EntityHitResult hitEntity : collection) {
-            double distance = eyePosition.distanceToSqr(hitEntity.getLocation());
+            double distance = cameraPosition.distanceToSqr(hitEntity.getLocation());
             if (distance < lowestDistance) {
                 lowestDistance = distance;
                 closestEntity = hitEntity.getEntity();
@@ -169,9 +171,12 @@ public class RenderEntitySubCommand extends WikiRendererSubCommand {
         return closestEntity;
     }
 
-    private static Collection<EntityHitResult> getHitEntitiesAlong(Player playerSource, AttackRange attackRange) {
-        Vec3 headLookAngle = playerSource.getHeadLookAngle();
-        Vec3 eyePosition = playerSource.getEyePosition();
+    private static Collection<EntityHitResult> getHitEntitiesAlong(Camera camera, Player playerSource, AttackRange attackRange) {
+        float xRot = camera.xRot();
+        float yRot = camera.yRot();
+
+        Vec3 headLookAngle = Entity.calculateViewVector(xRot, yRot); // playerSource.getHeadLookAngle();
+        Vec3 eyePosition = camera.position(); // playerSource.getEyePosition();
         Vec3 from = eyePosition.add(headLookAngle.scale(attackRange.effectiveMinRange(playerSource)));
         double movementComponent = playerSource.getKnownMovement().dot(headLookAngle);
         Vec3 to = eyePosition.add(headLookAngle.scale(attackRange.effectiveMaxRange(playerSource) + Math.max(0.0, movementComponent)));
