@@ -62,7 +62,7 @@ public class MemoryBasedGifskiAnimationHandler extends AnimationHandler {
         if (--this.remainingAnimationFrames == 0) {
             Minecraft.getInstance().getFramerateLimitTracker().setFramerateLimit(Minecraft.getInstance().options.framerateLimit().get());
             CompletableFuture.allOf(frameExportFutures.toArray(CompletableFuture[]::new))
-                    .whenComplete((v, t) -> {
+                    .whenComplete((_, _) -> {
                         List<CompletableFuture<File>> fileFutures = new ArrayList<>();
 
                         GlobalProperties globalProperties = GlobalProperties.get();
@@ -71,26 +71,32 @@ public class MemoryBasedGifskiAnimationHandler extends AnimationHandler {
 
                         CropData cropData = ImageCropper.combineCropDataIfNecessary(this.renderable, this.collectedCropData);
 
+                        int width = 0;
+                        int height = 0;
                         for (int i = 0, frameExportFuturesSize = frameExportFutures.size(); i < frameExportFuturesSize; i++) {
                             NativeImage rawImage = frameExportFutures.get(i).join();
                             NativeImage image = cropData == null ? rawImage : ImageCropper.cropTransparentAndCloseSource(rawImage, cropData);
+                            if (i == 0) {
+                                width = image.getWidth();
+                                height = image.getHeight();
+                            }
 
                             fileFutures.add(FileIO.saveImage(image, ExportPathSpec.forced(this.framesFolderName, "seq_" + i))
-                                    .whenComplete((f, t_) -> image.close()));
+                                    .whenComplete((_, _) -> image.close()));
                         }
 
-                        this.mergeFilesIntoFinalResult(fileFutures, overwriteValue);
+                        this.mergeFilesIntoFinalResult(fileFutures, overwriteValue, width, height);
                     });
         }
     }
 
-    protected final void mergeFilesIntoFinalResult(List<CompletableFuture<File>> fileFutures, boolean overwriteValue) {
+    protected final void mergeFilesIntoFinalResult(List<CompletableFuture<File>> fileFutures, boolean overwriteValue, int width, int height) {
         this.finished = true;
         ExportPathSpec defaultExportPath = this.renderable.getExportPath();
         ExportPathSpec exportPath = defaultExportPath.differentFileName(renderable.getCustomFileName());
 
         CompletableFuture.allOf(fileFutures.toArray(CompletableFuture[]::new))
-                .whenComplete((v_, throwable) -> {
+                .whenComplete((_, throwable) -> {
                     GlobalProperties globalProperties = GlobalProperties.get();
                     globalProperties.overwriteLatest.set(overwriteValue);
 
@@ -100,13 +106,17 @@ public class MemoryBasedGifskiAnimationHandler extends AnimationHandler {
                         return;
                     }
 
-                    this.screen.exportAnimationButton.setMessage(Translate.gui("converting"));
+                    if (this.screen.exportAnimationButton != null) {
+                        this.screen.exportAnimationButton.setMessage(Translate.gui("converting"));
+                    }
                     Minecraft.getInstance().execute(() -> screen.notify(Translate.gui("converting_image_sequence")));
 
                     GifskiDispatcher.exportAnimation(
                             exportPath,
                             this.framesFolder,
-                            this
+                            this,
+                            width,
+                            height
                     ).whenComplete((animationFile, animationThrowable) -> {
                         Path framesFolderToLinkTo = keepingFiles ? this.framesFolder : null;
                         this.finishAndCleanup(animationFile, animationThrowable, framesFolderToLinkTo);
