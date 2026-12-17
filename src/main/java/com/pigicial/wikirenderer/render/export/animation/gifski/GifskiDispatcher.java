@@ -92,7 +92,7 @@ public class GifskiDispatcher {
         });
     }
 
-    public static CompletableFuture<File> exportAnimation(ExportPathSpec target, Path sourcePath, AnimationHandler handler) {
+    public static CompletableFuture<File> exportAnimation(ExportPathSpec target, Path sourcePath, AnimationHandler handler, int width, int height) {
         File exportDirectory = target.resolveOffset().toFile();
         if (exportDirectory.mkdirs()) {
             WikiRenderer.LOGGER.info("Made export directory {}", exportDirectory);
@@ -104,12 +104,14 @@ public class GifskiDispatcher {
         File animationFile = target.resolveFile("gif");
         GlobalProperties globalProperties = GlobalProperties.get();
 
-        List<String> args = new ArrayList<>(List.of(new String[]{
+        List<String> args = new ArrayList<>(List.of(
                 gifskiPath,
                 "-o", animationFile.getAbsolutePath(),
                 "--fps", String.valueOf(globalProperties.exportFramerate.get()),
                 "--quality", String.valueOf(globalProperties.gifskiQuality.get()),
-        }));
+                "--width", String.valueOf(width),
+                "--height", String.valueOf(height)
+        ));
 
         try {
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(sourcePath, "seq_*.png")) {
