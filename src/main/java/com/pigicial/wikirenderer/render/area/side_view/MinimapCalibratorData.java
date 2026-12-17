@@ -73,7 +73,7 @@ public record MinimapCalibratorData(
         int zSize = (int) boundingBox.getZsize();
 
         boolean zZeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
-        Matrix4f projection = new Matrix4f().setOrtho(-1, 1, 1, -1, -1000, 10, zZeroToOne);
+        Matrix4f projection = new Matrix4f().setOrtho(-1, 1, 1, -1, -1000, 1000, zZeroToOne);
 
         Matrix4fStack modelView = new Matrix4fStack(2);
         renderable.getProperties().applyToViewMatrix(renderable, modelView);
