@@ -837,6 +837,7 @@ public class RenderScreen extends BaseOwoScreen<FlowLayout> {
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (this.renderable.getProperties() instanceof DefaultPropertyBundle properties) {
             if (this.isInViewport(mouseX)) {
+                verticalAmount = verticalAmount > 0 ? 1 : -1;
                 properties.modifyScale((int) (verticalAmount * Math.max(1, properties.getUsedScale() * 0.075)));
                 return true;
             }
