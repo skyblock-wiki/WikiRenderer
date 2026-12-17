@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class EntityRenderBoundsUtil {
@@ -66,6 +67,23 @@ public class EntityRenderBoundsUtil {
             WikiRenderer.inBoundsCalculation = false;
         }
     }
+
+    // this gets the actual bounds of the rendered entit(ies), rather than relying on extremely flaky and inconsistent bounding box data
+    @Nullable
+    public static EntityVertexBounds getBounds(CameraRenderState cameraRenderState, Collection<EntityRenderState> renderStates) {
+        try {
+            WikiRenderer.inBoundsCalculation = true;
+            SubmitNodeStorage tempStorage = new SubmitNodeStorage();
+            for (EntityRenderState renderState : renderStates) {
+                Minecraft.getInstance().getEntityRenderDispatcher().submit(renderState, cameraRenderState, 0, 0, 0, new PoseStack(), tempStorage);
+            }
+
+            return submitVertexData(tempStorage);
+        } finally {
+            WikiRenderer.inBoundsCalculation = false;
+        }
+    }
+
 
     @Nullable
     public static CornerData getDrawnBounds(CameraRenderState cameraRenderState, DrawEntityDataCache entityDrawData, DrawProjectionDataCache projectionData) {

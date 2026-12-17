@@ -226,22 +226,23 @@ public class EntityRenderable extends DefaultRenderable<EntityPropertyBundle> im
 
         this.drawnVertexBoundCache.clear();
         this.refreshSurroundingVisibleEntities(timeSinceCreationMs);
-        this.forBaseAndSurroundingEntities(usedEntity, (entity, isSurrounding) -> {
-            EntityPropertyBundle properties = this.getProperties();
-            if (isSurrounding && properties.hiddenSurroundingEntityTypes.contains(entity.getType())) return;
 
-            Vec3 entityPosition = entity.position();
-            Vec3 offset = entityPosition.subtract(usedEntity.position());
+        EntityRenderDispatcher renderDispatcher = client.getEntityRenderDispatcher();
+        SubmitNodeStorage nodeStorage = WikiRenderer.NODE_STORAGE;
+        EntityPropertyBundle properties = this.getProperties();
+
+        Map<Entity, EntityRenderState> statesMap = new HashMap<>();
+        List<Runnable> partVisibilityCallbacks = new ArrayList<>();
+
+        WikiRenderer.inEntityDraw = true;
+        WikiRenderer.inSpriteEntityDraw = properties.spriteRendering.get();
+
+        this.forBaseAndSurroundingEntities(usedEntity, (entity, isSurrounding) -> {
+            if (isSurrounding && properties.hiddenSurroundingEntityTypes.contains(entity.getType())) return;
 
             if (entity instanceof ClientMannequin mannequin) {
                 this.updateMannequinSkin(mannequin);
             }
-
-            WikiRenderer.inEntityDraw = true;
-            WikiRenderer.inSpriteEntityDraw = properties.spriteRendering.get();
-
-            EntityRenderDispatcher renderDispatcher = client.getEntityRenderDispatcher();
-            SubmitNodeStorage nodeStorage = WikiRenderer.NODE_STORAGE;
 
             EntityRenderState state = renderDispatcher.extractEntity(entity, properties.tickEntityAnimations.get() && !entity.isRemoved() ? tickDelta : 0);
 
@@ -253,35 +254,44 @@ public class EntityRenderable extends DefaultRenderable<EntityPropertyBundle> im
 
             this.updateRenderState(entity, state, properties, timeSinceCreationMs, usingLiveEntity);
 
-            List<Runnable> partVisibilityCallbacks = new ArrayList<>();
             if (properties.spriteRendering.get()) {
                 EntityRenderer<?, ?> renderer = renderDispatcher.getRenderer(state);
                 if (renderer instanceof LivingEntityRenderer<?, ?, ?> livingEntityRenderer) {
                     EntitySpriteModelVisibilityUtil.hideNonHeadParts(livingEntityRenderer, partVisibilityCallbacks);
                 }
             }
+            statesMap.put(entity, state);
+        });
 
+        if (cachedCenterOffset == null || cachedScaleMultiplier == null) {
+            EntityVertexBounds vertexBounds = EntityRenderBoundsUtil.getBounds(CameraUtil.createRenderState(this), statesMap.values());
+            Vec3 entityPosition = usedEntity.position();
 
-            if (cachedCenterOffset == null || cachedScaleMultiplier == null) {
-                EntityVertexBounds vertexBounds = EntityRenderBoundsUtil.getBounds(state, CameraUtil.createRenderState(this), 0, 0, 0);
-                AABB regularBounds = entity.getBoundingBox();
-                if (vertexBounds == null) {
-                    cachedCenterOffset = new Vec3(0, 0, 0);
-                    cachedScaleMultiplier = 1F;
-                } else {
-                    AABB renderedBounds = vertexBounds.getBounds();
-                    double xDifference = renderedBounds.getCenter().x - (regularBounds.getCenter().x - entityPosition.x);
-                    double zDifference = renderedBounds.getCenter().z - (regularBounds.getCenter().z - entityPosition.z);
-                    cachedCenterOffset = new Vec3(-xDifference, -renderedBounds.minY - renderedBounds.getYsize() / 2, -zDifference);
-                    // centers to the screen
+            AABB regularBounds = usedEntity.getBoundingBox();
+            if (vertexBounds == null) {
+                cachedCenterOffset = new Vec3(0, 0, 0);
+                cachedScaleMultiplier = 1F;
+            } else {
+                AABB renderedBounds = vertexBounds.getBounds();
+                double xDifference = renderedBounds.getCenter().x - (regularBounds.getCenter().x - entityPosition.x);
+                double zDifference = renderedBounds.getCenter().z - (regularBounds.getCenter().z - entityPosition.z);
+                cachedCenterOffset = new Vec3(-xDifference, -renderedBounds.minY - renderedBounds.getYsize() / 2, -zDifference);
+                // centers to the screen
 
-                    cachedScaleMultiplier = (float) (1f / Math.max(renderedBounds.getXsize(), Math.max(renderedBounds.getYsize(), renderedBounds.getZsize())));
-                }
+                cachedScaleMultiplier = (float) (1f / Math.max(renderedBounds.getXsize(), Math.max(renderedBounds.getYsize(), renderedBounds.getZsize())));
             }
+        }
+
+        statesMap.forEach((entity, state) -> {
+            Vec3 entityPosition = entity.position();
+            Vec3 offset = entityPosition.subtract(usedEntity.position());
 
             matrices.pushPose();
             matrices.scale(cachedScaleMultiplier, cachedScaleMultiplier, cachedScaleMultiplier);
             matrices.translate(cachedCenterOffset); // this fits it into the default frame
+
+            int entityId = entity.getId();
+            entityId = FAKE_TO_REAL_ENTITY_ID_MAP.getOrDefault(entityId, entityId);
 
             PoseStack clonedPose = new PoseStack();
             clonedPose.mulPose(matrices.last().pose());
@@ -293,11 +303,14 @@ public class EntityRenderable extends DefaultRenderable<EntityPropertyBundle> im
             this.drawSubmittedRenderFeatures();
 
             matrices.popPose();
-            WikiRenderer.inSpriteEntityDraw = false;
-            WikiRenderer.inEntityDraw = false;
-            WikiRenderer.animationTimingDataRequestedToFill = null;
-            partVisibilityCallbacks.forEach(Runnable::run);
         });
+
+        WikiRenderer.inSpriteEntityDraw = false;
+        WikiRenderer.inEntityDraw = false;
+        WikiRenderer.animationTimingDataRequestedToFill = null;
+        partVisibilityCallbacks.forEach(Runnable::run);
+        partVisibilityCallbacks.clear();
+        statesMap.clear();
 
         this.lastSeenAnimationTimings = animationTimingsToFill;
         WikiRenderer.animationTimingDataRequestedToFill = null;
